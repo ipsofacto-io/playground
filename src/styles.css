@@ -1,0 +1,22 @@
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: "Instrument Sans", sans-serif;
+}
+.page, .shell { max-width: 1120px; margin: 0 auto; padding: 24px; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.split { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 24px; }
+aside, section, .page { background: var(--surface-raised); }
+aside, section { border: 1px solid var(--line); padding: 16px; }
+label, select, input, button { font: inherit; }
+select, input { width: 100%; margin: 8px 0 16px; padding: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+button { margin-left: 8px; border: 1px solid var(--line-strong); background: var(--action); color: var(--on-action); padding: 4px 8px; }
+code, pre, input { font-family: "JetBrains Mono", monospace; }
+.term { min-height: 360px; white-space: pre-wrap; background: var(--surface-sunken); padding: 12px; }
+ol { padding-left: 20px; }
+li { margin: 8px 0; }
+@media (max-width: 800px) {
+  .split { grid-template-columns: 1fr; }
+}
