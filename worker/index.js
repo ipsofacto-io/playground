@@ -22,12 +22,15 @@ export default {
       if (!IMAGE_KEYS.has(key)) {
         return new Response("not found", { status: 404, headers: applyPlaygroundHeaders(new Headers()) });
       }
+      const wantsRange = request.headers.has("Range");
       let object;
       try {
-        object = await env.IMAGES.get(key, {
-          range: request.headers,
-          onlyIf: request.headers,
-        });
+        object = await env.IMAGES.get(
+          key,
+          wantsRange
+            ? { range: request.headers, onlyIf: request.headers }
+            : { onlyIf: request.headers },
+        );
       } catch (error) {
         const message = String(error && error.message ? error.message : error);
         if (!message.includes("10039") && !/range is not satisfiable/i.test(message)) {
@@ -44,7 +47,7 @@ export default {
       object.writeHttpMetadata(headers);
       headers.set("Accept-Ranges", "bytes");
       headers.set("etag", object.httpEtag);
-      if (object.range) {
+      if (wantsRange && object.range) {
         headers.set("Content-Range", contentRange(object.range, object.size));
         return new Response(object.body, { status: 206, headers });
       }

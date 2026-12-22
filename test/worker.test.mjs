@@ -27,6 +27,24 @@ test("the Worker serves only the pinned image key from R2", async () => {
   const ok = await worker.fetch(new Request("https://play.ipsoplatform.io/images/ipso-tier-a.erofs"), env);
   assert.deepEqual(headersOf(ok), { status: 200, contentRange: null, coop: "same-origin" });
 
+  const unranged = {
+    IMAGES: {
+      async get(_key, options) {
+        assert.equal(options.range, undefined);
+        return {
+          body: "image",
+          size: 5,
+          range: { offset: 0, length: 5 },
+          httpEtag: '"abc"',
+          writeHttpMetadata() {},
+        };
+      },
+    },
+  };
+  const full = await worker.fetch(new Request("https://play.ipsoplatform.io/images/ipso-tier-a.erofs"), unranged);
+  assert.equal(full.status, 200);
+  assert.equal(full.headers.get("Content-Range"), null);
+
   const denied = await worker.fetch(new Request("https://play.ipsoplatform.io/images/secret.erofs"), env);
   assert.equal(denied.status, 404);
 });
