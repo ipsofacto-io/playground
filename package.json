@@ -1,0 +1,31 @@
+{
+  "name": "ipso-playground",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24.20"
+  },
+  "scripts": {
+    "build:image": "bash scripts/build-image.sh",
+    "dev": "vite",
+    "build": "vite build && mkdir -p dist/images && cp image/ipso-tier-a.erofs dist/images/",
+    "preview": "vite preview",
+    "test": "node --test test/headers.test.mjs test/fallback.test.mjs test/image.test.mjs test/boot.test.mjs test/worker.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/instrument-sans": "5.2.8",
+    "@fontsource/jetbrains-mono": "5.2.8",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "unkernel": "0.3.0-261211-8c60aa6"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.1.2",
+    "typescript": "5.9.3",
+    "vite": "7.3.1"
+  }
+}
