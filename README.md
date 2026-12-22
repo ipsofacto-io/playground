@@ -14,7 +14,7 @@ npm test
 npm run build
 ```
 
-`scripts/build-image.sh` writes `image/ipso-tier-a.erofs` and records its SHA-256.
+`scripts/build-image.sh` writes `image/ipso-tier-a.erofs` and records its SHA-256. The Worker assets omit that file. Wrangler uploads it to R2, and the Worker serves `/images/ipso-tier-a.erofs` from the bucket.
 
 ## Headers
 
