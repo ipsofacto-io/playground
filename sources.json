@@ -15,6 +15,7 @@
   },
   "examples": {
     "repository": "https://github.com/ipsofacto-io/examples",
+    "commit": "4675346738e6b6b567e5d4ec319a6312ecfba730",
     "stacks": ["sandbox/quickstart", "terraform", "adapters", "supply-chain", "agents"],
     "sha256": "87a674d0bce8b4b2f73202b2544309822e608cbd7e8aa1060f041bcb0e383774"
   },

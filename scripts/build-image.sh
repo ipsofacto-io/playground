@@ -24,7 +24,7 @@ fi
 cache="$root/image/dl"
 rootfs="$root/image/rootfs"
 out="$root/image/ipso-tier-a.erofs"
-mkdir -p "$cache" "$root/dist/images" "$root/public/images"
+mkdir -p "$cache"
 
 alpine_url="$(python3 -c 'import json; print(json.load(open("sources.json"))["alpine"]["url"])')"
 alpine_sha="$(python3 -c 'import json; print(json.load(open("sources.json"))["alpine"]["sha256"])')"
@@ -102,8 +102,12 @@ mkdir -p "$rootfs/opt/ipso/scenarios/adapters/fixtures"
 cp "$root/image/fixtures/"* "$rootfs/opt/ipso/scenarios/adapters/fixtures/"
 
 SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1735689600}"
-mkfs.erofs -b 4096 -L kwroot -zlz4 --all-root -T "$SOURCE_DATE_EPOCH" "$out" "$rootfs"
+# A fixed UUID and timestamp, so that the same files give the same image and the same name.
+mkfs.erofs -b 4096 -L kwroot -zlz4 --all-root -U 6970736f-0000-4000-8000-000000000001 -T "$SOURCE_DATE_EPOCH" "$out" "$rootfs"
 shasum -a 256 "$out" | tee "$root/image/ipso-tier-a.erofs.sha256"
-cp "$out" "$root/public/images/ipso-tier-a.erofs"
-cp "$out" "$root/dist/images/ipso-tier-a.erofs"
+
+# Vite copies public/ into the page, so the image is there under the name that the page asks for.
+rm -rf "$root/public/images"
+mkdir -p "$root/public/images"
+cp "$out" "$root/public/images/$(node "$root/scripts/image-name.mjs")"
 echo "wrote $out"
