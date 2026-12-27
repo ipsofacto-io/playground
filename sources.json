@@ -1,0 +1,22 @@
+{
+  "unkernel": "0.3.0-261211-8c60aa6",
+  "ipso": {
+    "version": "0.7.0",
+    "linux_arm64": {
+      "archive": "ipso_0.7.0_linux_arm64.tar.gz",
+      "sha256": "bad7ead0fb3d4ae663a7c46f196c911935b1a1c0338719f2cf5e0b495977ca32"
+    }
+  },
+  "alpine": {
+    "version": "3.21.3",
+    "archive": "alpine-minirootfs-3.21.3-aarch64.tar.gz",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/releases/aarch64/alpine-minirootfs-3.21.3-aarch64.tar.gz",
+    "sha256": "ead8a4b37867bd19e7417dd078748e2312c0aea364403d96758d63ea8ff261ea"
+  },
+  "examples": {
+    "repository": "https://github.com/ipsofacto-io/examples",
+    "stacks": ["sandbox/quickstart", "terraform", "adapters", "supply-chain", "agents"],
+    "sha256": "87a674d0bce8b4b2f73202b2544309822e608cbd7e8aa1060f041bcb0e383774"
+  },
+  "brand_kit_commit": "7fff44c5397033a89be6eba68b512f0378c4ee16"
+}

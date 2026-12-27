@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.cache/
+image/rootfs/
+image/*.erofs
+image/*.sha256
+image/dl/
+public/images/
+dist/images/
+*.erofs
+.DS_Store
+.env
+.wrangler/
