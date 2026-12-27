@@ -12,7 +12,7 @@ The playground application is Apache-2.0. The browser guest redistributes other 
 ## Guest userland
 
 - Alpine Linux minirootfs 3.21.3, mixed Alpine licenses
-- `ipso` 0.7.0, Apache-2.0. Sources: https://github.com/ipsofacto-io/ipso
+- `ipso` 0.8.1, Apache-2.0. Sources: https://github.com/ipsofacto-io/ipso
 - Python 3, OpenSSL, and Bash from Alpine packages, used only inside the guest
 
 The `/licenses` page repeats these notices.

@@ -1,10 +1,10 @@
 {
   "unkernel": "0.3.0-261211-8c60aa6",
   "ipso": {
-    "version": "0.7.0",
+    "version": "0.8.1",
     "linux_arm64": {
-      "archive": "ipso_0.7.0_linux_arm64.tar.gz",
-      "sha256": "bad7ead0fb3d4ae663a7c46f196c911935b1a1c0338719f2cf5e0b495977ca32"
+      "archive": "ipso_0.8.1_linux_arm64.tar.gz",
+      "sha256": "85acba91f501cf33408495820d2ba137dfac86730465ed7c82ac8edc829705c1"
     }
   },
   "alpine": {
@@ -15,9 +15,9 @@
   },
   "examples": {
     "repository": "https://github.com/ipsofacto-io/examples",
-    "commit": "4675346738e6b6b567e5d4ec319a6312ecfba730",
+    "commit": "bcb3b3f7897e1d454f88dbc7a4744882e9ad4731",
     "stacks": ["sandbox/quickstart", "terraform", "adapters", "supply-chain", "agents"],
-    "sha256": "87a674d0bce8b4b2f73202b2544309822e608cbd7e8aa1060f041bcb0e383774"
+    "sha256": "3062fec7ad214f6ea31689a4b0c83e28785429780afdcba2d7254c7a810c1321"
   },
   "brand_kit_commit": "7fff44c5397033a89be6eba68b512f0378c4ee16"
 }
