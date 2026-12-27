@@ -1,0 +1,118 @@
+name: playground
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playground-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: playground / test
+    # The guest is arm64, so its packages install without emulation.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: examples
+        run: echo "commit=$(jq -er .examples.commit sources.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ipsofacto-io/examples
+          ref: ${{ steps.examples.outputs.commit }}
+          path: .examples
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends erofs-utils
+      - run: npm ci
+      - run: npm run build:image
+        env:
+          EXAMPLES_DIR: ${{ github.workspace }}/.examples
+      - run: npm run build
+      - run: npm test
+      - name: Keep the tested files for the deploy
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist
+          # dist/.assetsignore keeps the image out of the Worker.
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  security:
+    name: security
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+      security-events: write
+    uses: ipsofacto-io/.github/.github/workflows/security.yml@03b00b4f1c3357b3c6aeb72ece73732db26b6e38
+
+  deploy:
+    name: playground / deploy
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: cloudflare-play
+      url: https://play.ipsoplatform.io
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist
+      - name: Upload the Linux image, unless it is already there
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_REGION: auto
+          AWS_ENDPOINT_URL: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          # R2 does not support the checksums that the AWS CLI adds by default.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          set -euo pipefail
+          file="$(ls dist/images/ipso-tier-a-*.erofs)"
+          name="$(basename "$file")"
+          digest="${name#ipso-tier-a-}"
+          echo "${digest%.erofs}  ${file}" | sha256sum -c -
+          if aws s3api head-object --bucket ipso-play-images --key "$name" >/dev/null 2>&1; then
+            echo "${name} is already in R2"
+          else
+            aws s3 cp --only-show-errors --content-type application/octet-stream "$file" "s3://ipso-play-images/${name}"
+          fi
+      - name: Deploy the Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+        run: npx wrangler deploy
+      - name: Confirm Access still gates the playground
+        run: |
+          set -euo pipefail
+          headers="$(curl --silent --show-error --head --max-redirs 0 https://play.ipsoplatform.io/ | tr -d '\r')"
+          printf '%s\n' "$headers" | grep -Eq '^HTTP/.* 302'
+          printf '%s\n' "$headers" | grep -Eiq '^location: https://[^/]+\.cloudflareaccess\.com/cdn-cgi/access/login/play\.ipsoplatform\.io'

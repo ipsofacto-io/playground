@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import worker from "../worker/index.js";
 
+const image = `ipso-tier-a-${"0a".repeat(32)}.erofs`;
+
 function headersOf(response) {
   return {
     status: response.status,
@@ -10,11 +12,11 @@ function headersOf(response) {
   };
 }
 
-test("the Worker serves only the pinned image key from R2", async () => {
+test("the Worker serves only images named after their hash from R2", async () => {
   const env = {
     IMAGES: {
       async get(key) {
-        assert.equal(key, "ipso-tier-a.erofs");
+        assert.equal(key, image);
         return {
           body: "image",
           size: 5,
@@ -24,7 +26,7 @@ test("the Worker serves only the pinned image key from R2", async () => {
       },
     },
   };
-  const ok = await worker.fetch(new Request("https://play.ipsoplatform.io/images/ipso-tier-a.erofs"), env);
+  const ok = await worker.fetch(new Request(`https://play.ipsoplatform.io/images/${image}`), env);
   assert.deepEqual(headersOf(ok), { status: 200, contentRange: null, coop: "same-origin" });
 
   const unranged = {
@@ -41,12 +43,14 @@ test("the Worker serves only the pinned image key from R2", async () => {
       },
     },
   };
-  const full = await worker.fetch(new Request("https://play.ipsoplatform.io/images/ipso-tier-a.erofs"), unranged);
+  const full = await worker.fetch(new Request(`https://play.ipsoplatform.io/images/${image}`), unranged);
   assert.equal(full.status, 200);
   assert.equal(full.headers.get("Content-Range"), null);
 
-  const denied = await worker.fetch(new Request("https://play.ipsoplatform.io/images/secret.erofs"), env);
-  assert.equal(denied.status, 404);
+  for (const name of ["secret.erofs", "ipso-tier-a.erofs", `${image}.bak`, `../${image}`]) {
+    const denied = await worker.fetch(new Request(`https://play.ipsoplatform.io/images/${encodeURIComponent(name)}`), env);
+    assert.equal(denied.status, 404, name);
+  }
 });
 
 test("a ranged R2 read returns 206 and Content-Range", async () => {
@@ -64,7 +68,7 @@ test("a ranged R2 read returns 206 and Content-Range", async () => {
     },
   };
   const response = await worker.fetch(
-    new Request("https://play.ipsoplatform.io/images/ipso-tier-a.erofs", { headers: { Range: "bytes=2-3" } }),
+    new Request(`https://play.ipsoplatform.io/images/${image}`, { headers: { Range: "bytes=2-3" } }),
     env,
   );
   assert.equal(response.status, 206);
@@ -80,7 +84,7 @@ test("an unsatisfiable R2 range returns 416", async () => {
     },
   };
   const response = await worker.fetch(
-    new Request("https://play.ipsoplatform.io/images/ipso-tier-a.erofs", { headers: { Range: "bytes=99-100" } }),
+    new Request(`https://play.ipsoplatform.io/images/${image}`, { headers: { Range: "bytes=99-100" } }),
     env,
   );
   assert.equal(response.status, 416);

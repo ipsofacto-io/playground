@@ -1,6 +1,6 @@
 import { applyPlaygroundHeaders } from "./headers.js";
 
-const IMAGE_KEYS = new Set(["ipso-tier-a.erofs"]);
+const IMAGE_KEY = /^ipso-tier-a-[0-9a-f]{64}\.erofs$/;
 
 function contentRange(range, size) {
   if (range.suffix != null) {
@@ -19,7 +19,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/images/") && env.IMAGES) {
       const key = url.pathname.slice("/images/".length);
-      if (!IMAGE_KEYS.has(key)) {
+      if (!IMAGE_KEY.test(key)) {
         return new Response("not found", { status: 404, headers: applyPlaygroundHeaders(new Headers()) });
       }
       const wantsRange = request.headers.has("Range");

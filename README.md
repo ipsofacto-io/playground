@@ -1,10 +1,10 @@
 # ipso playground
 
-Browser playground for the offline `ipso` CLI. Visitors follow a small team at an online shop through seven everyday problems, and run the commands that solve them. The guest is a Linux `linux/arm64` userland in WebAssembly and runs in the visitor's browser. Kubernetes engines, language stacks, the control plane, and Atlantis stay in the local Compose sandboxes. The public host is [play.ipsoplatform.io](https://play.ipsoplatform.io). The Worker serves `/images/ipso-tier-a.erofs` from the R2 bucket `ipso-play-images`.
+Browser playground for the offline `ipso` CLI. Visitors follow a small team at an online shop through seven everyday problems, and run the commands that solve them. The guest is a Linux `linux/arm64` userland in WebAssembly and runs in the visitor's browser. Kubernetes engines, language stacks, the control plane, and Atlantis stay in the local Compose sandboxes. The public host is [play.ipsoplatform.io](https://play.ipsoplatform.io). The Worker serves the Linux image from the R2 bucket `ipso-play-images`.
 
 ## Build
 
-Node 24.20 or newer, `mkfs.erofs`, and Podman or Docker:
+Node 24.20 or newer, `mkfs.erofs`, and Podman or Docker. `EXAMPLES_DIR` is a checkout of [`examples`](https://github.com/ipsofacto-io/examples) at the commit in `sources.json`:
 
 ```sh
 npm ci
@@ -14,7 +14,21 @@ npm test
 npm run build
 ```
 
-`scripts/build-image.sh` writes `image/ipso-tier-a.erofs` and records its SHA-256. The Worker assets omit that file. Wrangler uploads it to R2, and the Worker serves `/images/ipso-tier-a.erofs` from the bucket.
+`scripts/build-image.sh` writes `image/ipso-tier-a.erofs` and records its SHA-256. The page asks for the image under a name that holds this hash, `ipso-tier-a-<sha256>.erofs`. The guest reads its image in pieces while it runs, so a new image must never replace the file under a tab that is still open. The Worker assets omit the image, and the Worker serves it from R2.
+
+## Deploy
+
+A push to `main` publishes the playground. There's nothing to run by hand, and that includes a change to the image.
+
+[`playground.yml`](.github/workflows/playground.yml) builds the image and the page, runs the tests and the security scans, and then deploys the files that it tested. The deploy job uploads the image if the bucket doesn't have it yet, and then updates the Worker `ipso-play`. A failed test or scan stops it. Pull requests run the same tests and never deploy.
+
+To go back to an earlier version, revert the change on `main`.
+
+The deploy job uses the GitHub environment `cloudflare-play`, which accepts `main` only and holds four secrets:
+
+- `CLOUDFLARE_ACCOUNT_ID`
+- `CLOUDFLARE_API_TOKEN`: a token that can edit the Worker `ipso-play` only.
+- `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`: an R2 token with "Object Read & Write" on the bucket `ipso-play-images` only.
 
 ## Stories
 

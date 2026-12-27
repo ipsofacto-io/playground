@@ -10,7 +10,7 @@
   "scripts": {
     "build:image": "bash scripts/build-image.sh",
     "dev": "vite",
-    "build": "vite build && mkdir -p dist/images && cp image/ipso-tier-a.erofs dist/images/",
+    "build": "vite build",
     "preview": "vite preview",
     "test": "node --test test/headers.test.mjs test/fallback.test.mjs test/image.test.mjs test/stories.test.mjs test/boot.test.mjs test/worker.test.mjs"
   },
@@ -26,6 +26,7 @@
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "5.1.2",
     "typescript": "5.9.3",
-    "vite": "7.3.1"
+    "vite": "7.3.1",
+    "wrangler": "4.173.1"
   }
 }

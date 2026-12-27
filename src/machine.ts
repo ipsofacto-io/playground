@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+/** Path of the Linux image. Vite fills it in. */
+declare const __IMAGE__: string;
+
 type Kernel = {
   exec: (cmd: string, args?: string[], opts?: { user?: string }) => Promise<{ exitCode: number; stdout?: string; stderr?: string }>;
   stop: () => Promise<unknown>;
@@ -34,7 +37,7 @@ export function useMachine(enabled: boolean): Machine {
     (async () => {
       try {
         const { createKernel } = await import("unkernel/web");
-        vm = (await createKernel({ distro: "/images/ipso-tier-a.erofs", memoryMiB: 1024, worker: true })) as Kernel;
+        vm = (await createKernel({ distro: __IMAGE__, memoryMiB: 1024, worker: true })) as Kernel;
         const about = await vm.exec("ipso", ["--version"], { user: "root" });
         if (!current) return void vm.stop();
         kernel.current = vm;
