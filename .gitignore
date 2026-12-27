@@ -6,6 +6,7 @@ image/*.erofs
 image/*.sha256
 image/dl/
 public/images/
+public/files/
 dist/images/
 *.erofs
 .DS_Store

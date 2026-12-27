@@ -34,8 +34,12 @@ export type Story = {
   happened: string;
   trouble: string;
   help: string;
-  /** Runs in the copied project before the first step. */
+  /** Makes the files that the story starts with, in a copy of the project. */
   prepare: string;
+  /** Runs after that, before the first step. Someone with the downloaded files runs it by hand. */
+  before: string;
+  /** Every file that the story needs, and what it is. The download holds these files and no others. */
+  files: [string, string][];
   steps: Step[];
   after: [PersonId, string][];
   limit: string;
@@ -45,6 +49,8 @@ export type Story = {
 
 const docs = "https://docs.ipsoplatform.io";
 const commit = "a".repeat(40);
+const config: [string, string] = [".ipso/config.yaml", "Tells ipso where the decisions are. Your computer may hide this folder, because its name starts with a dot."];
+const modules: [string, string] = ["policies/approved-modules.rego", "The rule behind the module decision, written in Rego. The rules behind the other two come with ipso."];
 
 export const stories: Story[] = [
   {
@@ -61,6 +67,15 @@ export const stories: Story[] = [
     trouble: "The copy brings along a public bucket, a MySQL database and a network module from an unknown GitHub account. The team decided against all three long ago, but nobody told Ravi. Either Ines spots them in review, or nobody does.",
     help: "The three decisions are files in the same repository. ipso checks the plan against them and names each one it breaks, before anyone reviews it.",
     prepare: "cp plans/fail.json plan.json",
+    before: "",
+    files: [
+      ["plan.json", "Ravi’s Terraform plan, with the three problems in it."],
+      ["docs/decisions/0001-no-public-s3-acl.md", "The decision against public buckets."],
+      ["docs/decisions/0002-postgres-only.md", "The decision to use PostgreSQL for every new database."],
+      ["docs/decisions/0003-approved-terraform-modules.md", "The decision about where Terraform modules may come from."],
+      modules,
+      config,
+    ],
     steps: [
       {
         who: "ravi",
@@ -102,7 +117,7 @@ export const stories: Story[] = [
       {
         who: "ravi",
         title: "Fix the three lines and check again",
-        why: "In real life Ravi edits the Terraform code and plans again. This machine has no Terraform, so we edit the plan directly.",
+        why: "In real life Ravi edits the Terraform code and plans again. There’s no Terraform here, so we edit the plan directly.",
         command: "sed -i 's/public-read/private/; s/mysql/postgres/' plan.json\nsed -i 's#github.com/untrusted-org/terraform-aws-vpc#registry.terraform.io/ipsofacto-io/vpc/aws#' plan.json\nipso check plan plan.json",
         exit: 0,
         verdict: "passed",
@@ -115,7 +130,7 @@ export const stories: Story[] = [
       ["ines", "Reviews the design instead of hunting for public buckets."],
     ],
     limit: "ipso reads the plan, not your cloud account. It won’t see a bucket that someone makes public by hand. And a failed check blocks a merge only if your repository requires that check.",
-    tries: ["cat docs/decisions/0002-postgres-only.md", "ipso check plan plans/fail.json"],
+    tries: ["cat docs/decisions/0002-postgres-only.md", "ipso explain approved-terraform-modules"],
     docs: ["Check a Terraform plan", `${docs}/how-to/terraform-plan`],
   },
   {
@@ -131,9 +146,18 @@ export const stories: Story[] = [
     happened: "Mei asks a coding agent to add refunds to the payment service. The code arrives in seconds, and the refund amount is a float64.",
     trouble: "A float64 can’t hold most decimal amounts exactly, so totals drift by a cent. The team already settled this: money is stored as an int64. The agent wasn’t in that meeting. If Mei misses one word in the diff, the bug ships.",
     help: "The decision reaches the agent twice: first as an instruction it reads, then as a check on each edit, before the file is written.",
-    prepare: `ipso compile
-printf '%s' '{"hook_event_name":"PreToolUse","cwd":"/work/agent-money","tool_name":"Write","tool_input":{"file_path":"services/refund.go","content":"package pay\\n\\nvar refund float64\\n"}}' > edit-1.json
+    prepare: `printf '%s' '{"hook_event_name":"PreToolUse","tool_name":"Write","tool_input":{"file_path":"services/refund.go","content":"package pay\\n\\nvar refund float64\\n"}}' > edit-1.json
 sed 's/float64/int64/' edit-1.json > edit-2.json`,
+    before: "ipso compile",
+    files: [
+      ["services/pay.go", "The payment service, before the agent adds refunds."],
+      ["edit-1.json", "The agent’s first edit, with a float64, in the format that Claude Code sends to a hook."],
+      ["edit-2.json", "The same edit with an int64."],
+      ["mcp-demo.py", "The small script that plays an agent and asks ipso before it writes."],
+      ["docs/decisions/0001-money-is-int64.md", "The decision to store money as an int64."],
+      ["policy/no-float.rego", "The rule behind it, written in Rego. It looks for float64 in an edit."],
+      config,
+    ],
     steps: [
       {
         who: "mei",
@@ -204,7 +228,18 @@ sed 's/float64/int64/' edit-1.json > edit-2.json`,
     happened: "It’s release day. The security report lists zero problems, and Nadia is about to approve.",
     trouble: "The scanner crashed halfway and left an empty report. The build still has a lodash version with a known flaw, and nobody will notice until after the release.",
     help: "The team didn’t decide that the report must be empty. It decided that this lodash flaw must be gone, and only a finished scan can prove it. ipso checks both.",
-    prepare: "ipso compile\ncp evidence/snyk-failed.json report.json",
+    prepare: "cp evidence/snyk-failed.json report.json",
+    before: "ipso compile",
+    files: [
+      ["report.json", "The report behind the dashboard, from the scan that crashed."],
+      ["evidence/snyk-fail.json", "The report of the second scan, which finds the lodash flaw."],
+      ["evidence/snyk-pass.json", "The report after the upgrade."],
+      ["evidence/ci-missing.json", "The CI jobs of the commit to release. The unit tests aren’t there."],
+      ["evidence/ci-pass.json", "The same list, with unit tests that passed."],
+      ["docs/decisions/0003-lodash-advisory-closed.md", "The decision that this lodash flaw must be gone."],
+      ["docs/decisions/0004-ci-job-bound.md", "The decision that the unit tests must pass for the commit."],
+      config,
+    ],
     steps: [
       {
         who: "nadia",
@@ -278,12 +313,18 @@ sed 's/float64/int64/' edit-1.json > edit-2.json`,
     happened: "Nadia’s team decides that no storage bucket may be public, and turns the check on.",
     trouble: "One bucket has been public for years and another team depends on it. Now every pull request fails, even the ones that never touch storage. By lunch someone asks to switch the check off, and the rule is gone.",
     help: "ipso can record the problems that were already there. Those are set aside and still counted. Anything new fails.",
-    prepare: `ipso compile
-cp plans/fail.json plan.json
+    prepare: `cp plans/fail.json plan.json
 python3 -c 'import json
 p = json.load(open("plan.json"))
 p["resource_changes"] += json.loads(json.dumps(p["resource_changes"][:2]).replace("artifacts", "exports"))
 json.dump(p, open("next-plan.json", "w"), indent=2)'`,
+    before: "ipso compile",
+    files: [
+      ["plan.json", "The plan of Ravi’s pull request. The old public bucket is in it."],
+      ["next-plan.json", "The plan a week later, with a second public bucket."],
+      ["docs/decisions/0001-no-public-s3-acl.md", "The decision against public buckets. Its rule comes with ipso."],
+      config,
+    ],
     steps: [
       {
         who: "ravi",
@@ -358,17 +399,25 @@ json.dump(p, open("next-plan.json", "w"), indent=2)'`,
     happened: "Ravi’s plan fails three checks and a deadline is close. Ravi asks a coding agent to make CI pass. The rules are files in the same repository, so the agent edits the rules.",
     trouble: "The pull request touches forty files. In review, three small edits to decision files are easy to miss. The build is green, and a public bucket goes live.",
     help: "Nadia’s team signs the approved rules. CI checks the plan with the signed copy, whatever the branch says.",
-    prepare: `ipso compile
-cp plans/fail.json plan.json
-mkdir -p /root/nadia
-openssl genpkey -quiet -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out /root/nadia/private.pem
-openssl pkey -in /root/nadia/private.pem -pubout -out public.pem`,
+    prepare: "cp plans/fail.json plan.json",
+    before: `ipso compile
+mkdir -p ../nadia
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out ../nadia/private.pem
+openssl pkey -in ../nadia/private.pem -pubout -out public.pem`,
+    files: [
+      ["plan.json", "Ravi’s Terraform plan, with the three problems in it."],
+      ["docs/decisions/0001-no-public-s3-acl.md", "The decision against public buckets."],
+      ["docs/decisions/0002-postgres-only.md", "The decision to use PostgreSQL for every new database."],
+      ["docs/decisions/0003-approved-terraform-modules.md", "The decision about where Terraform modules may come from."],
+      modules,
+      config,
+    ],
     steps: [
       {
         who: "nadia",
         title: "Sign the approved rules",
         why: "Nadia packs the rules into a bundle and signs it with a key that only the security team has.",
-        command: "ipso bundle pack --layout bundle\nipso bundle sign --layout bundle --key /root/nadia/private.pem > bundle.digest",
+        command: "ipso bundle pack --layout bundle\nipso bundle sign --layout bundle --key ../nadia/private.pem > bundle.digest",
         exit: 0,
         look: ["sha256:"],
         seen: "That long value is a fingerprint of the rules. If a rule changes, the fingerprint changes too.",
@@ -426,7 +475,13 @@ openssl pkey -in /root/nadia/private.pem -pubout -out public.pem`,
     happened: "In a design meeting Ravi suggests a public bucket to share files with a partner. Oskar is sure the team ruled that out last year, but can’t say where it’s written.",
     trouble: "It’s in an old architecture decision record (ADR) that nobody has opened since. It doesn’t name an owner or say where it applies, and nothing checks it. So the meeting decides again, from memory.",
     help: "ipso imports the old record and shows what’s missing. Once someone fills the gaps, the decision has an owner, a scope and a check.",
-    prepare: "true",
+    prepare: "",
+    before: "",
+    files: [
+      ["docs/adr/0001-keep-buckets-private.md", "The old record, as Oskar found it."],
+      ["docs/decisions/0001-no-public-s3-acl.md", "The finished version, with an owner, a scope and a check."],
+      config,
+    ],
     steps: [
       {
         who: "oskar",
@@ -499,11 +554,27 @@ openssl pkey -in /root/nadia/private.pem -pubout -out public.pem`,
     happened: "The shop’s teams picked different tools: CloudFormation, Bicep and Pulumi. Ines reviews the changes of all three.",
     trouble: "Each tool has its own format and its own way to write rules. Ines keeps three setups up to date by hand, and the one that falls behind is the one that misses something.",
     help: "The decisions live in one folder, whatever tool they’re for. ipso reads what each tool produces and reports the result in the same way.",
-    prepare: `ipso compile
-cp cloudformation/pass.yaml logs.yaml
+    prepare: `cp cloudformation/pass.yaml logs.yaml
 sed -i 's/AccessControl: Private/AccessControl: PublicRead/' logs.yaml
 cp fixtures/arm-fail.json storage.json
 cp fixtures/pulumi-fail.json password.json`,
+    before: "ipso compile",
+    files: [
+      ["logs.yaml", "Ravi’s CloudFormation template for the log bucket."],
+      ["storage.json", "The ARM template that Bicep made for the third team."],
+      ["bicep/modules/public-storage.bicep", "The Bicep code that storage.json comes from."],
+      ["password.json", "Pulumi’s preview of Mei’s program."],
+      ["pulumi/fail/Pulumi.yaml", "Mei’s program, with the 8-character password."],
+      ["fixtures/arm-pass.json", "An ARM template that passes."],
+      ["fixtures/pulumi-pass.json", "A Pulumi preview that passes."],
+      ["docs/decisions/0001-long-generated-passwords.md", "The decision about the length of passwords."],
+      ["docs/decisions/0002-no-public-buckets.md", "The decision against public AWS buckets."],
+      ["docs/decisions/0003-no-public-blobs.md", "The decision against public Azure storage."],
+      ["policies/long-generated-passwords.rego", "The rule for passwords, written in Rego."],
+      ["policies/no-public-buckets.rego", "The rule for AWS buckets."],
+      ["policies/no-public-blobs.rego", "The rule for Azure storage."],
+      config,
+    ],
     steps: [
       {
         who: "ines",
@@ -568,13 +639,16 @@ cp fixtures/pulumi-fail.json password.json`,
 
 export const workdir = (story: Story) => `/work/${story.id}`;
 
-/** Gives the story a fresh copy of its project, so it can start over at any time. */
-export const prepare = (story: Story) => `set -e
+/** Gives the story a fresh copy of its project, with the files it starts with. */
+export const setUp = (story: Story) => `set -e
 rm -rf ${workdir(story)}
 mkdir -p /work
 cp -R /opt/ipso/scenarios/${story.project} ${workdir(story)}
 cd ${workdir(story)}
 ${story.prepare}`;
 
+/** Makes the story ready for its first step, so it can start over at any time. */
+export const prepare = (story: Story) => `${setUp(story)}\n${story.before}`;
+
 /** `set -e` stops a step at its first failing command, so the exit code belongs to that command. */
-export const script = (story: Story, command: string) => `cd ${workdir(story)} && set -e\n${command}`;
+export const script = (story: Story, command: string, folder = workdir(story)) => `cd ${folder} && set -e\n${command}`;

@@ -10,8 +10,8 @@ Node 24.20 or newer, `mkfs.erofs`, and Podman or Docker. `EXAMPLES_DIR` is a che
 npm ci
 EXAMPLES_DIR=../examples bash scripts/generate-fixtures.sh
 EXAMPLES_DIR=../examples npm run build:image
-npm test
 npm run build
+npm test
 ```
 
 `scripts/build-image.sh` writes `image/ipso-tier-a.erofs` and records its SHA-256. The page asks for the image under a name that holds this hash, `ipso-tier-a-<sha256>.erofs`. The guest reads its image in pieces while it runs, so a new image must never replace the file under a tab that is still open. The Worker assets omit the image, and the Worker serves it from R2.
@@ -35,6 +35,8 @@ The deploy job uses the GitHub environment `cloudflare-play`, which accepts `mai
 `src/stories.ts` holds every story: who is involved, what happened, how it usually goes wrong, what ipso changes, and the steps with their commands. Each step names the exit code and the parts of the output that the page highlights. `npm test` runs every step in the guest, so a story that no longer matches the output fails the test.
 
 A story works on its own copy of an example project under `/work/<id>`, so a visitor can start it over at any time.
+
+`files` in a story lists every file that its commands need, with one sentence about each. Visitors can read and download them on the story's page. `npm run build` starts with `scripts/story-files.mjs`, which copies these files out of the guest to `public/files`, and makes one zip per story with a README that has all the steps. The files come from the guest, so a download is always what the commands on the page work with. `npm test` also unpacks each zip into another folder and runs the whole story there, so it fails if a file is missing from the list.
 
 ## Headers
 

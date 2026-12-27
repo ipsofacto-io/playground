@@ -10,9 +10,10 @@
   "scripts": {
     "build:image": "bash scripts/build-image.sh",
     "dev": "vite",
-    "build": "vite build",
+    "build:files": "node scripts/story-files.mjs",
+    "build": "npm run build:files && vite build",
     "preview": "vite preview",
-    "test": "node --test test/headers.test.mjs test/fallback.test.mjs test/image.test.mjs test/stories.test.mjs test/boot.test.mjs test/worker.test.mjs"
+    "test": "node --test test/headers.test.mjs test/fallback.test.mjs test/image.test.mjs test/stories.test.mjs test/files.test.mjs test/boot.test.mjs test/download.test.mjs test/worker.test.mjs"
   },
   "dependencies": {
     "@fontsource/instrument-sans": "5.2.8",

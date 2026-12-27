@@ -44,6 +44,24 @@ code, pre, input { font-family: var(--font-mono); font-variant-ligatures: none; 
 .trouble { background: var(--carminio-soft); }
 .help { background: var(--menta-soft); }
 
+.files .all { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
+.files .note { flex: 1 1 280px; font-size: 15px; line-height: 1.45; }
+.files h3 { margin: var(--space-5) 0 var(--space-2); font-size: 16px; }
+.files ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.files li { position: relative; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.45; }
+.files summary { padding: var(--space-3) 0; cursor: pointer; display: flex; gap: var(--space-3); list-style: none; }
+.files li summary { padding-right: 96px; }
+.files .list > summary { padding: var(--space-1) 0; font-weight: 600; }
+.files .list > summary::before { margin-top: 10px; }
+.files summary::-webkit-details-marker { display: none; }
+.files summary::before { content: ""; flex: none; width: 7px; height: 7px; margin: 6px 2px 0; border: solid var(--ink-muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.files details[open] > summary::before { transform: rotate(45deg); }
+.files summary:hover code { text-decoration: underline; text-underline-offset: 3px; }
+.files code { font-size: 14px; overflow-wrap: anywhere; }
+.files .what { display: block; color: var(--ink-muted); }
+.files li > a { position: absolute; top: 0; right: 0; padding: var(--space-3) 0 var(--space-3) var(--space-3); }
+.files pre { max-height: 440px; overflow: auto; }
+
 .machine { font-size: 15px; }
 .machine-failed { color: var(--ink); padding: var(--space-4); border: 1px solid var(--carminio); border-radius: var(--radius-md); margin-bottom: var(--space-5); }
 .machine-failed pre { white-space: pre-wrap; font-size: 14px; }

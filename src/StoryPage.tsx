@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Files } from "./Files";
 import type { Machine, Result } from "./machine";
 import { people, prepare, script, stories, type PersonId, type Step, type Story } from "./stories";
 
@@ -74,6 +75,8 @@ export function StoryPage({ story, machine }: { story: Story; machine: Machine }
         <div className="trouble"><h2>How it usually goes wrong</h2><p>{story.trouble}</p></div>
         <div className="help"><h2>What ipso changes</h2><p>{story.help}</p></div>
       </section>
+
+      <Files story={story} />
 
       <section aria-labelledby="steps">
         <h2 id="steps">See it happen, in {story.steps.length} steps</h2>
