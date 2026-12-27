@@ -12,7 +12,7 @@
     "dev": "vite",
     "build": "vite build && mkdir -p dist/images && cp image/ipso-tier-a.erofs dist/images/",
     "preview": "vite preview",
-    "test": "node --test test/headers.test.mjs test/fallback.test.mjs test/image.test.mjs test/boot.test.mjs test/worker.test.mjs"
+    "test": "node --test test/headers.test.mjs test/fallback.test.mjs test/image.test.mjs test/stories.test.mjs test/boot.test.mjs test/worker.test.mjs"
   },
   "dependencies": {
     "@fontsource/instrument-sans": "5.2.8",
