@@ -19,9 +19,9 @@ function useHash() {
   return hash;
 }
 
-function Page({ children }: { children: ReactNode }) {
+function Page({ wide = false, children }: { wide?: boolean; children: ReactNode }) {
   return (
-    <div className="page">
+    <div className={wide ? "page wide" : "page"}>
       <header className="top">
         <a href="/#/" className="brand"><Wordmark height={28} /> <span>playground</span></a>
         <nav><a href="https://docs.ipsoplatform.io">Docs</a></nav>
@@ -48,11 +48,12 @@ export function App() {
       <Page>
         <main>
           <h1>Licenses</h1>
-          <p>The playground application is Apache-2.0. The guest kernel bundle carries GPL-2.0-only Linux and BusyBox, and the unkernel SDK is MIT.</p>
+          <p>The playground application is Apache-2.0. The guest kernel bundle carries GPL-2.0-only Linux and BusyBox, and the unkernel SDK and xterm.js are MIT.</p>
           <ul>
             <li><a href="/licenses/GPL-2.0.txt">GPL-2.0 text</a></li>
             <li><a href="/licenses/unkernel-MIT.txt">unkernel SDK MIT license</a></li>
             <li><a href="/licenses/unkernel-THIRD-PARTY.md">unkernel third-party notices</a></li>
+            <li><a href="/licenses/xterm-MIT.txt">xterm.js MIT license</a></li>
             <li><a href="https://github.com/pithings/unkernel">unkernel sources</a></li>
             <li><a href="https://github.com/ipsofacto-io/ipso">ipso sources</a></li>
           </ul>
@@ -74,5 +75,5 @@ export function App() {
     );
   }
 
-  return <Page>{story ? <StoryPage key={story.id} story={story} machine={machine} /> : <Home />}</Page>;
+  return <Page wide={Boolean(story)}>{story ? <StoryPage key={story.id} story={story} machine={machine} /> : <Home />}</Page>;
 }

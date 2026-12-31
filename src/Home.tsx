@@ -7,7 +7,7 @@ export function Home() {
       <p className="lead">
         ipso checks changes against the decisions your team has written down. To see what that means, follow a small team at an online shop. Each story starts with something that goes wrong on a normal workday. Then you run the same commands they do, one at a time.
       </p>
-      <p className="note">There’s nothing to install. The commands run on a small Linux machine inside this browser tab.</p>
+      <p className="note">There’s nothing to install. Next to each story there’s a terminal, with a real shell on a small Linux machine inside this browser tab.</p>
       <h2>Pick a problem you recognize</h2>
       <ul className="cards">
         {stories.map((story) => (
