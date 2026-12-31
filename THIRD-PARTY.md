@@ -9,6 +9,11 @@ The playground application is Apache-2.0. The browser guest redistributes other 
 - unkernel SDK, MIT. License text: `/licenses/unkernel-MIT.txt`
 - Full notices: `/licenses/unkernel-THIRD-PARTY.md`
 
+## Terminal
+
+- xterm.js 6.0.0 and its fit add-on 0.11.0, MIT. Sources: https://github.com/xtermjs/xterm.js
+- License text: `/licenses/xterm-MIT.txt`
+
 ## Guest userland
 
 - Alpine Linux minirootfs 3.21.3, mixed Alpine licenses

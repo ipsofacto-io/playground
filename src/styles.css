@@ -12,7 +12,7 @@ h3 { font-size: 18px; line-height: 1.35; margin: 0 0 var(--space-2); }
 p { margin: 0 0 var(--space-4); }
 a { color: var(--link); text-underline-offset: 3px; }
 code, pre, input { font-family: var(--font-mono); font-variant-ligatures: none; }
-.note, .teaser, .with, .who, .machine { color: var(--ink-muted); }
+.note, .teaser, .with, .who { color: var(--ink-muted); }
 
 .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-7); }
 .brand { display: flex; align-items: center; gap: var(--space-3); color: var(--ink); text-decoration: none; font-weight: 600; }
@@ -62,10 +62,6 @@ code, pre, input { font-family: var(--font-mono); font-variant-ligatures: none; 
 .files li > a { position: absolute; top: 0; right: 0; padding: var(--space-3) 0 var(--space-3) var(--space-3); }
 .files pre { max-height: 440px; overflow: auto; }
 
-.machine { font-size: 15px; }
-.machine-failed { color: var(--ink); padding: var(--space-4); border: 1px solid var(--carminio); border-radius: var(--radius-md); margin-bottom: var(--space-5); }
-.machine-failed pre { white-space: pre-wrap; font-size: 14px; }
-
 .steps { list-style: none; margin: 0; padding: 0; }
 .step { position: relative; display: flex; gap: var(--space-4); padding-bottom: var(--space-6); }
 .step:not(:last-child)::before { content: ""; position: absolute; left: 19px; top: 48px; bottom: 8px; width: 2px; background: var(--line); }
@@ -75,12 +71,11 @@ code, pre, input { font-family: var(--font-mono); font-variant-ligatures: none; 
 .later h3 { font-weight: 400; margin: 0; color: var(--ink-muted); }
 .later .avatar { opacity: 0.55; }
 
-.command, .output { margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-.command { background: var(--surface-sunken); border: 1px solid var(--line); }
-.output { background: #1d181a; color: #fbf2f3; max-height: 440px; overflow: auto; }
-.output mark { background: #f998bf; color: #1d181a; border-radius: 3px; padding: 1px 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.output .empty { color: #b1a8ac; }
+.command { margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-sunken); border: 1px solid var(--line); }
+.steps .command code { display: block; }
+.steps .command code::before { content: "$ "; color: var(--ink-muted); }
 .seen p { margin: 0; }
+.step.active p.seen { margin: var(--space-4) 0 var(--space-3); }
 .verdict { display: inline-block; margin-bottom: var(--space-2); padding: 2px var(--space-3); border-radius: var(--radius-pill); font-size: 14px; font-weight: 600; }
 .verdict-stopped { background: var(--carminio-soft); color: var(--carminio); }
 .verdict-passed { background: var(--menta); color: var(--on-menta); }
@@ -90,13 +85,58 @@ code, pre, input { font-family: var(--font-mono); font-variant-ligatures: none; 
 .tries { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .tries button { font: inherit; font-size: 14px; padding: 6px var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink); cursor: pointer; text-align: left; overflow-wrap: anywhere; }
 .tries button:hover { background: var(--surface-sunken); }
-.shell label { font-size: 14px; font-weight: 600; }
-.shell form div { display: flex; gap: var(--space-2); margin-top: var(--space-1); }
-.shell input { flex: 1; min-width: 0; height: 44px; padding: 0 var(--space-3); font-size: 16px; border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink); }
+.tries button:disabled { opacity: 0.45; cursor: not-allowed; }
 .next { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-7) 0 var(--space-3); }
+
+.shell { --edge: #4a4144; display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: #1d181a; color: #fbf2f3; }
+.shell .ip-btn { border-color: #b1a8ac; color: #fbf2f3; }
+.shell .ip-btn:hover { background: #332b2f; }
+.shell :focus-visible { outline-color: #f998bf; }
+.status, .keys, .ended { flex: none; margin: 0; padding: var(--space-2) var(--space-4); font-size: 14px; line-height: 1.5; }
+.status { border-bottom: 1px solid var(--edge); }
+p.status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--space-2); border-radius: 50%; background: #b1a8ac; }
+p.status-ready::before { background: #8be7c0; }
+.status-failed { padding: var(--space-4); }
+.status-failed p { margin: 0; }
+.status-failed pre { margin: var(--space-2) 0 var(--space-3); max-height: 30vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.ended { padding-block: var(--space-3); border-top: 1px solid var(--edge); }
+.ended .ip-btn { margin-left: var(--space-2); }
+.keys { padding-top: 0; font-size: 13px; color: #b1a8ac; }
+.said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.late { animation: late 0s 1.5s backwards; }
+@keyframes late { from { visibility: hidden; } }
+/* The terminal measures this box and fills it with whole rows and columns. */
+.screen { flex: 1; min-height: 0; font-family: var(--font-mono); }
+.screen .xterm-viewport { background: none; overflow: hidden; }
+.screen .xterm { height: 100%; padding: var(--space-3) 0 var(--space-2) var(--space-4); }
+/* One box behind the text. A background from the terminal itself has a thin line between the letters. */
+.screen .xterm-rows { position: relative; z-index: 7; }
+.screen .look { box-sizing: border-box; border-radius: 2px; }
+/* The same styles as the label of the step. A step without a label has the pink of the brand. */
+.screen .look-none { background: var(--rosa); }
+.screen .look-stopped { background: var(--carminio-soft); }
+.screen .look-passed { background: var(--menta); }
+.screen .look-warned { border: 1.5px solid var(--line-strong); }
+
+/* Story on the left, terminal on the right. The terminal stays in place while the story scrolls. */
+@media (min-width: 1000px) {
+  .wide { --bar: 60px; max-width: 1680px; padding: 0 0 0 var(--space-6); display: grid; grid-template: var(--bar) 1fr auto / minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--space-6); }
+  .wide .top { margin: 0; }
+  .wide .split { display: contents; }
+  .wide .story { max-width: 680px; padding-top: var(--space-5); }
+  .wide .story h1 { font-size: clamp(28px, 2.6vw, 38px); }
+  .wide .foot { width: 100%; max-width: 680px; margin: var(--space-8) auto 0; padding-bottom: var(--space-5); }
+  .wide .shell { grid-area: 1 / 2 / 4; position: sticky; top: 0; height: 100vh; height: 100dvh; }
+}
+
+/* On a narrow screen the terminal stays at the bottom, and the story scrolls above it. */
+@media (max-width: 999px) {
+  .wide .shell { position: sticky; bottom: 0; z-index: 1; height: 40vh; height: 40dvh; margin: var(--space-6) calc(-1 * var(--space-5)) 0; }
+}
 
 @media (max-width: 560px) {
   .page { padding: var(--space-4); }
+  .wide .shell { margin-inline: calc(-1 * var(--space-4)); }
   .step { gap: var(--space-3); }
   .step .avatar { width: 32px; height: 32px; font-size: 14px; }
   .step:not(:last-child)::before { left: 15px; top: 40px; }

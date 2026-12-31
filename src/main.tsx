@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import "@fontsource/instrument-sans/latin-400.css";
 import "@fontsource/instrument-sans/latin-600.css";
 import "@fontsource/jetbrains-mono/latin-400.css";
+import "@xterm/xterm/css/xterm.css";
 import "./brand/styles/tokens.css";
 import "./brand/styles/base.css";
 import "./brand/styles/ipso.css";
