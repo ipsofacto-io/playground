@@ -31,10 +31,10 @@ code, pre, input { font-family: var(--font-mono); font-variant-ligatures: none; 
 .cast { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: var(--space-4) var(--space-5); }
 .cast li { display: flex; gap: var(--space-3); line-height: 1.45; font-size: 16px; }
 .avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; background: var(--rosa-soft); color: var(--ink); }
-.avatar-ines { background: var(--menta-soft); }
-.avatar-nadia { background: var(--rosa); color: var(--on-rosa); }
-.avatar-oskar { background: var(--menta); color: var(--on-menta); }
-.avatar-mei { background: var(--line); }
+.avatar-kate { background: var(--menta-soft); }
+.avatar-sarah { background: var(--rosa); color: var(--on-rosa); }
+.avatar-james { background: var(--menta); color: var(--on-menta); }
+.avatar-emma { background: var(--line); }
 .avatar-machine { border-radius: var(--radius-sm); background: var(--ink); color: var(--surface); font-family: var(--font-mono); font-size: 14px; }
 
 .facts { display: grid; gap: var(--space-5); margin-top: var(--space-7); }
