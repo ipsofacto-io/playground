@@ -17,7 +17,7 @@ function readme(story) {
     `Install [ipso ${version}](https://github.com/ipsofacto-io/ipso/releases/tag/v${version}) and open a terminal in this folder. The commands are for Linux and macOS. On Windows, use WSL.`,
     commands.includes("sed -i") && "On macOS, write `sed -i ''` where a command says `sed -i`.",
     commands.includes("python3") && "You also need Python 3.",
-    commands.includes("openssl") && "You also need OpenSSL. The commands below make a key pair for Nadia, and put the private key in a new folder next to this one.",
+    commands.includes("openssl") && "You also need OpenSSL. The commands below make a key pair for Sarah, and put the private key in a new folder next to this one.",
     story.before && `Then run:\n\n${block(story.before)}`,
   ];
   const steps = story.steps.map((step, index) => [
